@@ -41,7 +41,7 @@ input "type:keyboard" {
 }
 
 # Touchpad
-bindsym XF86TouchpadToggle exec $_BIN_DIR/toggletouchpad # toggle touchpad
+bindsym XF86TouchpadToggle input type:touchpad events toggle enabled disabled
 input "type:touchpad" {
 	natural_scroll enabled
 	# dwt enabled
@@ -72,7 +72,7 @@ exec mako
 exec nm-applet --indicator
 # exec protonmail-bridge --no-window
 exec signal-desktop
-exec wlsunset -l 41.4 -L -74.0
+exec wlsunset -l 50.0 -L 10.0
 
 # Numlock
 input "*" xkb_numlock enable

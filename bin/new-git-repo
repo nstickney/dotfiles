@@ -8,7 +8,6 @@
 set -eEuo pipefail
 trap 'echo "Aborting (errexit line $LINENO). Exit code: $?" >&2' ERR
 
-_bitbucket="false"
 _github="false"
 _gitlab="false"
 _sourcehut="false"
@@ -17,8 +16,6 @@ _private="true"
 
 usage() {
 	printf 'Usage: %s [options] <repository-name>\n' "$(basename "$0")" >&2
-	# shellcheck disable=2016
-	printf ' -b --bitbucket : create remote at Bitbucket ($BUCKETKEY)\n' >&2
 	# shellcheck disable=2016
 	printf ' -g --github : create remote at GitHub ($HUBKEY)\n' >&2
 	# shellcheck disable=2016
@@ -41,14 +38,6 @@ main() {
 
 	# Create repos on designated remotes
 	if [ "$_private" == "true" ]; then
-		[ "$_bitbucket" == "true" ] && curl -u "$USER:$BUCKETKEY" \
-			https://api.bitbucket.org/2.0/repositories/"$USER"/"$_repo" -d \
-			"{
-				\"scm\": \"git\",
-				\"is_private\": \"true\",
-				\"fork_policy\": \"no_forks\",
-				\"description\": \"$_desc\"
-			}" >/dev/null
 		[ "$_github" == "true" ] && curl -H \
 			"Authorization: token $HUBKEY" \
 			https://api.github.com/user/repos -d \
@@ -74,14 +63,6 @@ main() {
 				\"visibility\": \"private\"
 			}" > /dev/null
 	else
-		[ "$_bitbucket" == "true" ] && curl -u "$USER:$BUCKETKEY" \
-			https://api.bitbucket.org/2.0/repositories/"$USER"/"$_repo" -d \
-			"{
-				\"scm\": \"git\",
-				\"is_private\": \"false\",
-				\"fork_policy\": \"allow_forks\",
-				\"description\": \"$_desc\"
-			}" >/dev/null
 		[ "$_github" == "true" ] && curl -H \
 			"Authorization: token $HUBKEY" \
 			https://api.github.com/user/repos -d \
@@ -107,9 +88,7 @@ main() {
 	fi
 
 	# Set up the remotes
-	if [ "$_bitbucket" == "true" ]; then
-		git remote add origin "$BUCKET/$_repo"
-	elif [ "$_github" == "true" ]; then
+	if [ "$_github" == "true" ]; then
 		git remote add origin "$HUB/$_repo"
 	elif [ "$_gitlab" == "true" ]; then
 		git remote add origin "$LAB/$_repo"
@@ -171,7 +150,6 @@ main() {
 _pos_args=()
 while [ "$#" -gt 0 ]; do
 	case "$1" in
-		'--bitbucket'|'-b') _bitbucket="true"; shift;;
 		'--github'|'-g') _github="true"; shift;;
 		'--gitlab'|'-l') _gitlab="true"; shift;;
 		'--sourcehut'|'-s') _sourcehut="true"; shift;;

@@ -25,6 +25,10 @@ AddPackage --foreign paru         # Feature packed AUR helper
 AddPackage pkgfile                # a pacman .files metadata explorer
 AddPackage rate-mirrors           # Everyday-use client-side map-aware mirror ranking tool
 
+# Prune the package cache weekly, keeping the last two versions
+sed -i 's/^PACCACHE_ARGS=.*/PACCACHE_ARGS=-k2/' "$(GetPackageOriginalFile pacman-contrib /etc/conf.d/pacman-contrib)"
+CreateLink /etc/systemd/system/timers.target.wants/paccache.timer /usr/lib/systemd/system/paccache.timer
+
 # Don't compress built packages
 cat >"$(CreateFile /etc/makepkg.conf.d/uncompressed.conf)" <<-EOF
 	PKGEXT='.pkg.tar'
@@ -92,6 +96,9 @@ else # Don't need a kernel or filesystems in WSL
 		# Hardware support
 		AddPackage fwupd                  # Simple daemon to allow session software to update firmware
 		DetectNVMe && AddPackage nvme-cli # NVM-Express user space tooling for Linux
+		DetectNVMe && CreateLink /etc/systemd/system/timers.target.wants/fstrim.timer /usr/lib/systemd/system/fstrim.timer
+		AddPackage smartmontools          # Control and monitor S.M.A.R.T. enabled drives
+		CreateLink /etc/systemd/system/multi-user.target.wants/smartd.service /usr/lib/systemd/system/smartd.service
 
 		# Extra file system support... just in case
 		AddPackage btrfs-progs    # Btrfs filesystem utilities

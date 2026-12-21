@@ -1,10 +1,10 @@
 if ! DetectWSL; then # No GUI in WSL
 
 	AddPackage bitwarden         # A secure and free password manager for all of your devices.
-	AddPackage evince            # Document viewer (PDF, PostScript, XPS, djvu, dvi, tiff, cbr, cbz, cb7, cbt)
 	AddPackage gnome-calculator  # GNOME Scientific calculator
 	AddPackage gnome-characters  # A character map application
 	AddPackage gnome-font-viewer # A font viewer utility for GNOME
+	AddPackage okular            # Document viewer with PDF signing (PDF, PostScript, XPS, djvu, dvi, tiff, epub, cbr, cbz)
 	AddPackage orca              # Screen reader for individuals who are blind or visually impaired
 	AddPackage solaar            # Linux device manager for a wide range of Logitech devices
 

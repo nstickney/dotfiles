@@ -581,8 +581,8 @@ if [ -z "$(command -v ttfb)" ]; then
 	}
 fi
 
-# Import bash secrets from protected file
-source_if_readable "$HOME"/safe/bash-secrets.sh
+# Git remote shortcuts ($HUB, $LAB, etc)
+source_if_readable "$HOME"/safe/git-locations.sh
 
 # Dotfiles bare repository
 if [ -x "$(command -v dots)" ]; then

@@ -7,7 +7,9 @@ if [ "$#" -ne 2 ] || ! [ -f "$2" ]; then
 	exit 1
 fi
 
-repo="$(curl --get --silent --oauth2-bearer "$HUTTOKEN" --data-urlencode \
+token="$(secret sourcehut)" || exit 1
+
+repo="$(curl --get --silent --oauth2-bearer "$token" --data-urlencode \
 	query='query { repositoryByName(name: "'"$1"'") { id } }' \
 	https://git.sr.ht/query | jq .data.repositoryByName.id)"
 
@@ -18,6 +20,6 @@ jq -sR '{
       "id": '"$repo"',
       "readme": .
     } }' <"$2" |
-	curl --oauth2-bearer "$HUTTOKEN" \
+	curl --oauth2-bearer "$token" \
 		--header "Content-Type: application/json" \
 		--data @- https://git.sr.ht/query

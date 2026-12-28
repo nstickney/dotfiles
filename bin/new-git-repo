@@ -16,12 +16,9 @@ _private="true"
 
 usage() {
 	printf 'Usage: %s [options] <repository-name>\n' "$(basename "$0")" >&2
-	# shellcheck disable=2016
-	printf ' -g --github : create remote at GitHub ($HUBKEY)\n' >&2
-	# shellcheck disable=2016
-	printf ' -l --gitlab : create remote at GitLab ($LABKEY)\n' >&2
-	# shellcheck disable=2016
-	printf ' -s --sourcehut : create remote at SourceHut ($HUTKEY)\n' >&2
+	printf ' -g --github : create remote at GitHub\n' >&2
+	printf ' -l --gitlab : create remote at GitLab\n' >&2
+	printf ' -s --sourcehut : create remote at SourceHut\n' >&2
 	printf ' -p --public : remotes created will be made public (requires)\n' >&2
 	printf '                 at least one remote)\n' >&2
 	printf ' -h --help : display this message\n' >&2
@@ -31,6 +28,13 @@ usage() {
 main() {
 	local _repo="${1##*/}"
 	local _desc="${2:-'TBP'}"
+
+	# Get tokens (from ~/safe) only for the selected remotes
+	local _hubkey _labkey _hutkey
+	if [ "$_github" == "true" ]; then _hubkey="$(secret github)"; fi
+	if [ "$_gitlab" == "true" ]; then _labkey="$(secret gitlab)"; fi
+	if [ "$_sourcehut" == "true" ]; then _hutkey="$(secret sourcehut_legacy)"; fi
+
 	printf 'Creating new repo %s at %s...\n' "$_repo" "$1"
 	mkdir -pv "$1"
 	cd "$1"
@@ -39,7 +43,7 @@ main() {
 	# Create repos on designated remotes
 	if [ "$_private" == "true" ]; then
 		[ "$_github" == "true" ] && curl -H \
-			"Authorization: token $HUBKEY" \
+			"Authorization: token $_hubkey" \
 			https://api.github.com/user/repos -d \
 			"{
 				\"name\": \"$1\",
@@ -47,7 +51,7 @@ main() {
 				\"private\": \"true\"
 			}" > /dev/null
 		[ "$_gitlab" == "true" ] && curl -H \
-			"Content-Type: application/json" -H "Private-Token: $LABKEY" \
+			"Content-Type: application/json" -H "Private-Token: $_labkey" \
 			https://gitlab.com/api/v4/projects -d \
 			"{
 				\"name\": \"$1\",
@@ -55,7 +59,7 @@ main() {
 				\"visibility\": \"private\"
 			}" >/dev/null
 		[ "$_sourcehut" == "true" ] && curl -H \
-			"Authorization: token $HUTKEY" \
+			"Authorization: token $_hutkey" \
 			https://git.sr.ht/api/repos -d \
 			"{
 				\"name\": \"$1\",
@@ -64,14 +68,14 @@ main() {
 			}" > /dev/null
 	else
 		[ "$_github" == "true" ] && curl -H \
-			"Authorization: token $HUBKEY" \
+			"Authorization: token $_hubkey" \
 			https://api.github.com/user/repos -d \
 			"{
 				\"name\": \"$1\",
 				\"description\": \"$_desc\",
 			}" > /dev/null
 		[ "$_gitlab" == "true" ] && curl -H \
-			"Content-Type: application/json" -H "Private-Token: $LABKEY" \
+			"Content-Type: application/json" -H "Private-Token: $_labkey" \
 			https://gitlab.com/api/v4/projects -d \
 			"{
 				\"name\": \"$1\",
@@ -79,7 +83,7 @@ main() {
 				\"visibility\": \"public\"
 			}" >/dev/null
 		[ "$_sourcehut" == "true" ] && curl -H \
-			"Authorization: token $HUTKEY" \
+			"Authorization: token $_hutkey" \
 			https://git.sr.ht/api/repos -d \
 			"{
 				\"name\": \"$1\",

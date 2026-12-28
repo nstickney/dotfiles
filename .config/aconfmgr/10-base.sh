@@ -154,12 +154,13 @@ CreateLink /etc/systemd/user/sockets.target.wants/gpg-agent-ssh.socket /usr/lib/
 
 # Login loggin' via Discord
 ## The webhook key lives in a root-only file; the script is a no-op without it.
-## Managed when $DISCORD_WEBHOOK is set, otherwise left as-is on the system.
-if [ -n "${DISCORD_WEBHOOK:-}" ]; then
-	printf '%s\n' "$DISCORD_WEBHOOK" >"$(CreateFile /etc/loglogins.webhook 600)"
+## Managed when ~/safe can be decrypted, otherwise left as-is on the system.
+if _discord_webhook="$("$HOME"/bin/secret discord_webhook)"; then
+	printf '%s\n' "$_discord_webhook" >"$(CreateFile /etc/loglogins.webhook 600)"
 else
 	IgnorePath '/etc/loglogins.webhook'
 fi
+unset _discord_webhook
 cat >"$(CreateFile /etc/pam.d/loglogins 755)" <<-'EOF'
 	#!/bin/sh
 

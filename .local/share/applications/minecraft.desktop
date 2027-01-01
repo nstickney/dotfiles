@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Minecraft
+GenericName=Game launcher
+Comment=Play Minecraft with Horizon
+Exec=horizon-launcher
+TryExec=horizon-launcher
+Icon=horizon
+Terminal=false
+Categories=Game;
+Keywords=horizon;

@@ -65,6 +65,9 @@ exec_always wmname LG3D
 set $_WALLPAPER $_BIN_DIR/sway-random-wallpaper $_BG_DIR $back
 exec_always $_WALLPAPER
 
+# Take over the keyring daemon that GDM/PAM already unlocked at login
+exec gnome-keyring-daemon --start --components=secrets
+
 # Applications
 exec discord
 exec hydroxide serve
